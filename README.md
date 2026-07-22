@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QuadKitchen — Waitlist
 
-## Getting Started
+Single-page waitlist site for QuadKitchen, built for the Software Product Management course at ISB. Visual design is frozen from the Claude Design bundle in the parent folder; this app implements the working signup flow.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router) + Tailwind CSS
+- Postgres for waitlist storage (`DATABASE_URL`)
+- posthog-js for analytics
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.local.example` to `.env.local` and fill in:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL` — a Postgres connection string. If unset, signups are logged to the console instead of persisted, so the page still works end to end locally.
+- `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` — from your PostHog project settings. If unset, analytics calls are skipped.
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
+One table, created automatically on first signup: `waitlist_signups (id, email unique, created_at)`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Analytics events
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `waitlist_page_viewed` — on page load
+- `waitlist_cta_clicked` — hero CTA click
+- `waitlist_signup_completed` — after a successful (or duplicate) signup
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Push to GitHub, import into Vercel, attach a Postgres database (Vercel Postgres or Neon) so `DATABASE_URL` is injected automatically, and set the two `NEXT_PUBLIC_POSTHOG_*` env vars in the Vercel project settings.
